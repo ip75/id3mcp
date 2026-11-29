@@ -62,16 +62,7 @@ make all
 
 `id3mcp` communicates over MCP stdio. Set `ID3MCP_ROOT` to the directory containing MP3 files the server is allowed to access.
 
-If installed via `go install`, make sure your Go bin directory is on `PATH`, or use the full path to the installed binary.
-
-Example (PowerShell):
-
-```powershell
-$env:ID3MCP_ROOT = "C:\music\work"
-id3mcp
-# or, from a local build:
-.\id3mcp.exe
-```
+If installed via `go install`, make sure your Go bin directory is on `PATH` (`$HOME/go/bin` on Unix-like systems, `%USERPROFILE%\go\bin` on Windows), or use the full path to the installed binary.
 
 Example (bash):
 
@@ -82,6 +73,15 @@ id3mcp
 ./id3mcp
 ```
 
+Example (PowerShell):
+
+```powershell
+$env:ID3MCP_ROOT = "C:\music\work"
+id3mcp
+# or, from a local build:
+.\id3mcp.exe
+```
+
 The process expects an MCP client on stdin/stdout. Logs/errors go to stderr.
 
 ## MCP client configuration example
@@ -89,6 +89,22 @@ The process expects an MCP client on stdin/stdout. Logs/errors go to stderr.
 Configure your MCP client to launch the binary with `ID3MCP_ROOT` set. The exact config format depends on the client; the important parts are command, args, and environment.
 
 Generic JSON example:
+
+```json
+{
+  "mcpServers": {
+    "id3mcp": {
+      "command": "/path/to/id3mcp",
+      "args": [],
+      "env": {
+        "ID3MCP_ROOT": "/path/to/music/work"
+      }
+    }
+  }
+}
+```
+
+Windows JSON example:
 
 ```json
 {
@@ -104,15 +120,23 @@ Generic JSON example:
 }
 ```
 
-Crush (`crushrc`) example:
+Crush (`crushrc`) example on FreeBSD/macOS/Linux:
 
 ```bash
 mcp add id3mcp \
-  --command "C:\\Users\\IP\\go\\bin\\id3mcp.exe" \
-  --env ID3MCP_ROOT="C:\\music\\work"
+  --command "$HOME/go/bin/id3mcp" \
+  --env ID3MCP_ROOT "$HOME/music/work"
 ```
 
-If you built from source or placed the binary elsewhere, use that path in `--command`. On Linux/macOS, use the corresponding binary path, e.g. `~/go/bin/id3mcp`.
+Windows Crush (`crushrc`) example:
+
+```bash
+mcp add id3mcp \
+  --command "C:/path/to/id3mcp.exe" \
+  --env ID3MCP_ROOT "C:/music/work"
+```
+
+If you built from source or placed the binary elsewhere, use that path in `--command`.
 
 ## Agent skill
 

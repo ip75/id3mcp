@@ -15,7 +15,7 @@ Read and write MP3 tags and covers only through `id3mcp` MCP tools. Use the shel
 
 ## Setup
 
-- Install: `go install github.com/ip75/id3mcp@latest` (Go 1.27+) or build from source with `go build -o id3mcp.exe .`
+- Install: `go install github.com/ip75/id3mcp@latest` (Go 1.27+) or build from source with `go build -o id3mcp .` (use `id3mcp.exe` on Windows).
 - Require `ID3MCP_ROOT` pointing at a working directory containing a copy of the current MP3 batch. Do not point it at a large archive.
 - FreeBSD/macOS/Linux client config:
 
@@ -40,7 +40,7 @@ mcp add id3mcp --command "$HOME/go/bin/id3mcp" --env ID3MCP_ROOT "$HOME/music/wo
 - Windows Crush config:
 
 ```powershell
-mcp add id3mcp --command "C:\path\to\id3mcp.exe" --env ID3MCP_ROOT "C:\music\work"
+mcp add id3mcp --command "C:/path/to/id3mcp.exe" --env ID3MCP_ROOT "C:/music/work"
 ```
 
 ## Workflow

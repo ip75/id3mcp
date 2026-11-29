@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Documentation examples list Unix-like setup before Windows setup.
+- Windows Crush examples use forward slashes and the supported `--env KEY VALUE` form.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added
