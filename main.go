@@ -13,6 +13,9 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// version is the released server version reported to MCP clients and --version.
+const version = "0.2.0"
+
 // CLI represents command-line interface options.
 type CLI struct {
 	Version bool `kong:"name='version',help='Show version and exit'"`
@@ -28,7 +31,7 @@ func main() {
 	kong.Parse(&cli)
 
 	if cli.Version {
-		fmt.Fprintf(os.Stderr, "id3mcp — MCP for ID3 tags and covers. Transport stdio, root ID3MCP_ROOT.\n")
+		fmt.Fprintf(os.Stderr, "id3mcp %s — MCP for ID3 tags and covers. Transport stdio, root ID3MCP_ROOT.\n", version)
 		os.Exit(0)
 	}
 
@@ -49,7 +52,7 @@ func main() {
 	a := &app{cfg: cfg}
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "id3mcp",
-		Version: "0.1.0",
+		Version: version,
 	}, &mcp.ServerOptions{Instructions: a.instructions()})
 	a.register(server)
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {

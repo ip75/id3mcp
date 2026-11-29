@@ -36,7 +36,7 @@ go install github.com/ip75/id3mcp@latest
 Or install a specific version:
 
 ```bash
-go install github.com/ip75/id3mcp@v0.1.0
+go install github.com/ip75/id3mcp@v0.2.0
 ```
 
 The `id3mcp` binary will be placed in `$GOBIN` or `$HOME/go/bin` (Windows: `%USERPROFILE%\go\bin`).
