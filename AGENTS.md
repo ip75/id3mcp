@@ -262,19 +262,20 @@ Rules:
 
 ---
 
-## 10. MCP: Tool Set (proposal, agree with owner)
+## 10. MCP: Implemented Tool Set
 
-- `id3_read` — version, flags, all frames in decoded form. APIC: type, MIME, size, sha256, description, **no** binary data.
-- `id3_set_text` — T***, TXXX, W***, WXXX; parameters `version`, `encoding`.
-- `id3_set_localized` — COMM / USLT with `language`, `descriptor`, `text`.
-- `id3_set_cover` — path or base64, `picture_type`, `description`.
-- `id3_extract_cover` — save picture to file.
-- `id3_remove` — remove frame(s) by ID / uniqueness key.
-- `id3_convert_version` — per §8.7, with loss report.
+- `id3_list` — list `.mp3` files inside the configured root, optionally recursive.
+- `id3_read` — version, encoding, managed fields and cover summary. APIC: type, MIME, size, description, **no** binary data.
+- `id3_set` — one patch per file: legacy scalars, additional T***/W*** scalars, `urls` (W***/WXXX), `user_text` (TXXX), `comments` (COMM), `lyrics` (USLT), `terms_of_use` (USER), `languages` (TLAN), `involved_people` (IPLS/TIPL), `musician_credits` (TMCL). `confirm=false` is the preview; `confirm=true` writes. `force_version` is the only explicit version switch; losses are returned in `losses[]`.
+- `id3_set_cover` — front cover from `.jpg`/`.jpeg`/`.png` inside the root; `confirm=false` previews.
+- `id3_extract_cover` — save the cover to a file inside the root.
+
+Not implemented: `id3_remove`, `id3_convert_version` as standalone tools, and a `dry_run` flag name (the equivalent is `confirm=false`). Binary/special frames listed in `docs/DECISIONS.md` stay unsupported.
 
 General requirements:
-- All mutating tools have `dry_run` (what will change and which byte frames will be written). For read-only tools set read-only annotation, for destructive ones — destructive (per MCP spec).
-- Standard validation errors are returned as tool error with specification section reference. Do not leak panics.
+- Read-only tools carry the read-only annotation; mutating tools carry the destructive annotation.
+- Validation errors are returned as tool errors with an actionable message. Do not leak panics.
+- The exact JSON schema is generated from the Go input structs in `tools.go`; keep `fileEdit` in sync with `Patch` (`copyPatchFields` checks this at runtime and in tests).
 
 ---
 

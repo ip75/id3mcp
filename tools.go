@@ -37,7 +37,7 @@ func (a *app) instructions() string {
 First id3_list / id3_read. Then id3_set or id3_set_cover with confirm=false and show diff to person.
 confirm=true writes to disk. No more than %d files per call. id3_list supports recursive=true for subdirectories.
 New file gets ID3v2.3 and UTF-16. UTF-8 is only written in ID3v2.4 (force_version=4 or file already 2.4).
-ID3v2.3 specification does not support UTF-8. Empty string clears field. Don't put cover in text.`, a.cfg.Root, a.cfg.MaxFiles)
+ID3v2.3 specification does not support UTF-8. Empty string clears a scalar field, empty [] clears a list. TCOP must start with YYYY + space. url means artist/WOAR; use urls[] with explicit kind for other W frames. v2.4-only fields require force_version=4. Don't put cover in text.`, a.cfg.Root, a.cfg.MaxFiles)
 }
 
 // register registers all MCP tools with the server.
@@ -54,8 +54,10 @@ func (a *app) register(server *mcp.Server) {
 	}, a.read)
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "id3_set",
-		Description: "Edit text ID3 tags of batch files. confirm=false writes nothing and is required first step. " +
-			"Empty string clears field. track/disc: \"3\" or \"3/12\". Don't call on archive directory.",
+		Description: "Edit text, URL and localized ID3 tags of batch files. confirm=false writes nothing and is required first step. " +
+			"Empty string clears a scalar field; empty [] clears a list. track/disc: \"3\" or \"3/12\". " +
+			"copyright must start with YYYY + space. url is an artist/WOAR alias; use urls[] with kind for other URL frames. " +
+			"ID3v2.4-only fields require force_version=4. Don't call on archive directory.",
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: boolPtr(true)},
 	}, a.set)
 	mcp.AddTool(server, &mcp.Tool{
@@ -236,19 +238,63 @@ type setIn struct {
 	Files          []fileEdit `json:"files" jsonschema:"which files and what fields to change"`
 }
 
-// FileEdit represents a file edit operation.
+// FileEdit represents a file edit operation. Keep this in sync with Patch:
+// copyPatchFields matches properties by JSON name and Go type.
 type fileEdit struct {
-	Path        string  `json:"path"`
-	Title       *string `json:"title,omitempty"`
-	Artist      *string `json:"artist,omitempty"`
-	Album       *string `json:"album,omitempty"`
-	AlbumArtist *string `json:"album_artist,omitempty"`
-	Genre       *string `json:"genre,omitempty"`
-	Year        *string `json:"year,omitempty"`
-	Track       *string `json:"track,omitempty"`
-	Disc        *string `json:"disc,omitempty"`
-	Composer    *string `json:"composer,omitempty"`
-	Comment     *string `json:"comment,omitempty"`
+	Path             string           `json:"path"`
+	Title            *string          `json:"title,omitempty"`
+	Artist           *string          `json:"artist,omitempty"`
+	Album            *string          `json:"album,omitempty"`
+	AlbumArtist      *string          `json:"album_artist,omitempty"`
+	Genre            *string          `json:"genre,omitempty"`
+	Year             *string          `json:"year,omitempty"`
+	Track            *string          `json:"track,omitempty"`
+	Disc             *string          `json:"disc,omitempty"`
+	Composer         *string          `json:"composer,omitempty"`
+	Comment          *string          `json:"comment,omitempty"`
+	ContentGroup     *string          `json:"content_group,omitempty"`
+	Subtitle         *string          `json:"subtitle,omitempty"`
+	OriginalAlbum    *string          `json:"original_album,omitempty"`
+	SetSubtitle      *string          `json:"set_subtitle,omitempty"`
+	OriginalArtist   *string          `json:"original_artist,omitempty"`
+	Lyricist         *string          `json:"lyricist,omitempty"`
+	OriginalLyricist *string          `json:"original_lyricist,omitempty"`
+	Conductor        *string          `json:"conductor,omitempty"`
+	Remixer          *string          `json:"remixer,omitempty"`
+	EncodedBy        *string          `json:"encoded_by,omitempty"`
+	Languages        []string         `json:"languages,omitempty"`
+	InvolvedPeople   []string         `json:"involved_people,omitempty"`
+	MusicianCredits  []string         `json:"musician_credits,omitempty"`
+	Length           *string          `json:"length,omitempty"`
+	PlaylistDelay    *string          `json:"playlist_delay,omitempty"`
+	BPM              *string          `json:"bpm,omitempty"`
+	InitialKey       *string          `json:"initial_key,omitempty"`
+	ISRC             *string          `json:"isrc,omitempty"`
+	FileType         *string          `json:"file_type,omitempty"`
+	MediaType        *string          `json:"media_type,omitempty"`
+	Mood             *string          `json:"mood,omitempty"`
+	SortAlbum        *string          `json:"sort_album,omitempty"`
+	SortPerformer    *string          `json:"sort_performer,omitempty"`
+	SortTitle        *string          `json:"sort_title,omitempty"`
+	Copyright        *string          `json:"copyright,omitempty"`
+	ProducedNotice   *string          `json:"produced_notice,omitempty"`
+	Publisher        *string          `json:"publisher,omitempty"`
+	FileOwner        *string          `json:"file_owner,omitempty"`
+	RadioStation     *string          `json:"radio_station,omitempty"`
+	RadioOwner       *string          `json:"radio_owner,omitempty"`
+	OriginalFilename *string          `json:"original_filename,omitempty"`
+	EncoderSettings  *string          `json:"encoder_settings,omitempty"`
+	OriginalYear     *string          `json:"original_year,omitempty"`
+	ReleaseDate      *string          `json:"release_date,omitempty"`
+	RecordingDate    *string          `json:"recording_date,omitempty"`
+	EncodingDate     *string          `json:"encoding_date,omitempty"`
+	TaggingDate      *string          `json:"tagging_date,omitempty"`
+	URL              *string          `json:"url,omitempty"`
+	URLs             []URLEntry       `json:"urls,omitempty"`
+	UserText         []TextEntry      `json:"user_text,omitempty"`
+	Comments         []LocalizedEntry `json:"comments,omitempty"`
+	Lyrics           []LocalizedEntry `json:"lyrics,omitempty"`
+	TermsOfUse       []TermsEntry     `json:"terms_of_use,omitempty"`
 }
 
 // SetOut represents output for the id3_set tool.
@@ -274,11 +320,12 @@ func (a *app) set(ctx context.Context, _ *mcp.CallToolRequest, in setIn) (*mcp.C
 			out.Files = append(out.Files, EditResult{Path: f.Path, Error: err.Error()})
 			continue
 		}
-		res, err := applyEdit(real, Patch{
-			Title: f.Title, Artist: f.Artist, Album: f.Album, AlbumArtist: f.AlbumArtist,
-			Genre: f.Genre, Year: f.Year, Track: f.Track, Disc: f.Disc,
-			Composer: f.Composer, Comment: f.Comment,
-		}, editOpt{
+		var patch Patch
+		if err := copyPatchFields(f, &patch); err != nil {
+			out.Files = append(out.Files, EditResult{Path: f.Path, Error: err.Error()})
+			continue
+		}
+		res, err := applyEdit(real, patch, editOpt{
 			Confirm:        in.Confirm,
 			ForceVersion:   in.ForceVersion,
 			RepairMojibake: in.RepairMojibake,

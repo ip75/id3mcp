@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -23,21 +24,65 @@ var (
 
 // FileTags represents the tags and cover information of an MP3 file.
 type FileTags struct {
-	Path        string      `json:"path"`
-	Version     int         `json:"version"`
-	Encoding    string      `json:"encoding"`
-	Title       string      `json:"title"`
-	Artist      string      `json:"artist"`
-	Album       string      `json:"album"`
-	AlbumArtist string      `json:"album_artist"`
-	Genre       string      `json:"genre"`
-	Year        string      `json:"year"`
-	Track       string      `json:"track"`
-	Disc        string      `json:"disc"`
-	Composer    string      `json:"composer"`
-	Comment     string      `json:"comment"`
-	Covers      []CoverInfo `json:"covers"`
-	HasID3v1    bool        `json:"has_id3v1"`
+	Path        string `json:"path"`
+	Version     int    `json:"version"`
+	Encoding    string `json:"encoding"`
+	Title       string `json:"title"`
+	Artist      string `json:"artist"`
+	Album       string `json:"album"`
+	AlbumArtist string `json:"album_artist"`
+	Genre       string `json:"genre"`
+	Year        string `json:"year"`
+	Track       string `json:"track"`
+	Disc        string `json:"disc"`
+	Composer    string `json:"composer"`
+	Comment     string `json:"comment"`
+
+	ContentGroup     string           `json:"content_group,omitempty"`
+	Subtitle         string           `json:"subtitle,omitempty"`
+	OriginalAlbum    string           `json:"original_album,omitempty"`
+	SetSubtitle      string           `json:"set_subtitle,omitempty"`
+	OriginalArtist   string           `json:"original_artist,omitempty"`
+	Lyricist         string           `json:"lyricist,omitempty"`
+	OriginalLyricist string           `json:"original_lyricist,omitempty"`
+	Conductor        string           `json:"conductor,omitempty"`
+	Remixer          string           `json:"remixer,omitempty"`
+	EncodedBy        string           `json:"encoded_by,omitempty"`
+	Languages        []string         `json:"languages,omitempty"`
+	InvolvedPeople   []string         `json:"involved_people,omitempty"`
+	MusicianCredits  []string         `json:"musician_credits,omitempty"`
+	Length           string           `json:"length,omitempty"`
+	PlaylistDelay    string           `json:"playlist_delay,omitempty"`
+	BPM              string           `json:"bpm,omitempty"`
+	InitialKey       string           `json:"initial_key,omitempty"`
+	ISRC             string           `json:"isrc,omitempty"`
+	FileType         string           `json:"file_type,omitempty"`
+	MediaType        string           `json:"media_type,omitempty"`
+	Mood             string           `json:"mood,omitempty"`
+	SortAlbum        string           `json:"sort_album,omitempty"`
+	SortPerformer    string           `json:"sort_performer,omitempty"`
+	SortTitle        string           `json:"sort_title,omitempty"`
+	Copyright        string           `json:"copyright,omitempty"`
+	ProducedNotice   string           `json:"produced_notice,omitempty"`
+	Publisher        string           `json:"publisher,omitempty"`
+	FileOwner        string           `json:"file_owner,omitempty"`
+	RadioStation     string           `json:"radio_station,omitempty"`
+	RadioOwner       string           `json:"radio_owner,omitempty"`
+	OriginalFilename string           `json:"original_filename,omitempty"`
+	EncoderSettings  string           `json:"encoder_settings,omitempty"`
+	OriginalYear     string           `json:"original_year,omitempty"`
+	ReleaseDate      string           `json:"release_date,omitempty"`
+	RecordingDate    string           `json:"recording_date,omitempty"`
+	EncodingDate     string           `json:"encoding_date,omitempty"`
+	TaggingDate      string           `json:"tagging_date,omitempty"`
+	UserText         []TextEntry      `json:"user_text,omitempty"`
+	Comments         []LocalizedEntry `json:"comments,omitempty"`
+	Lyrics           []LocalizedEntry `json:"lyrics,omitempty"`
+	TermsOfUse       []TermsEntry     `json:"terms_of_use,omitempty"`
+	URLs             []URLEntry       `json:"urls,omitempty"`
+
+	Covers   []CoverInfo `json:"covers"`
+	HasID3v1 bool        `json:"has_id3v1"`
 }
 
 // CoverInfo represents information about a cover image.
@@ -61,6 +106,50 @@ type Patch struct {
 	Disc        *string `json:"disc,omitempty"`
 	Composer    *string `json:"composer,omitempty"`
 	Comment     *string `json:"comment,omitempty"`
+
+	ContentGroup     *string          `json:"content_group,omitempty"`
+	Subtitle         *string          `json:"subtitle,omitempty"`
+	OriginalAlbum    *string          `json:"original_album,omitempty"`
+	SetSubtitle      *string          `json:"set_subtitle,omitempty"`
+	OriginalArtist   *string          `json:"original_artist,omitempty"`
+	Lyricist         *string          `json:"lyricist,omitempty"`
+	OriginalLyricist *string          `json:"original_lyricist,omitempty"`
+	Conductor        *string          `json:"conductor,omitempty"`
+	Remixer          *string          `json:"remixer,omitempty"`
+	EncodedBy        *string          `json:"encoded_by,omitempty"`
+	Languages        []string         `json:"languages,omitempty"`
+	InvolvedPeople   []string         `json:"involved_people,omitempty"`
+	MusicianCredits  []string         `json:"musician_credits,omitempty"`
+	Length           *string          `json:"length,omitempty"`
+	PlaylistDelay    *string          `json:"playlist_delay,omitempty"`
+	BPM              *string          `json:"bpm,omitempty"`
+	InitialKey       *string          `json:"initial_key,omitempty"`
+	ISRC             *string          `json:"isrc,omitempty"`
+	FileType         *string          `json:"file_type,omitempty"`
+	MediaType        *string          `json:"media_type,omitempty"`
+	Mood             *string          `json:"mood,omitempty"`
+	SortAlbum        *string          `json:"sort_album,omitempty"`
+	SortPerformer    *string          `json:"sort_performer,omitempty"`
+	SortTitle        *string          `json:"sort_title,omitempty"`
+	Copyright        *string          `json:"copyright,omitempty"`
+	ProducedNotice   *string          `json:"produced_notice,omitempty"`
+	Publisher        *string          `json:"publisher,omitempty"`
+	FileOwner        *string          `json:"file_owner,omitempty"`
+	RadioStation     *string          `json:"radio_station,omitempty"`
+	RadioOwner       *string          `json:"radio_owner,omitempty"`
+	OriginalFilename *string          `json:"original_filename,omitempty"`
+	EncoderSettings  *string          `json:"encoder_settings,omitempty"`
+	OriginalYear     *string          `json:"original_year,omitempty"`
+	ReleaseDate      *string          `json:"release_date,omitempty"`
+	RecordingDate    *string          `json:"recording_date,omitempty"`
+	EncodingDate     *string          `json:"encoding_date,omitempty"`
+	TaggingDate      *string          `json:"tagging_date,omitempty"`
+	URL              *string          `json:"url,omitempty"`
+	URLs             []URLEntry       `json:"urls,omitempty"`
+	UserText         []TextEntry      `json:"user_text,omitempty"`
+	Comments         []LocalizedEntry `json:"comments,omitempty"`
+	Lyrics           []LocalizedEntry `json:"lyrics,omitempty"`
+	TermsOfUse       []TermsEntry     `json:"terms_of_use,omitempty"`
 }
 
 // EditResult represents the result of an edit operation.
@@ -75,6 +164,8 @@ type EditResult struct {
 	After    FileTags `json:"after"`
 	Stripped bool     `json:"stripped_id3v1,omitempty"`
 	Repaired []string `json:"repaired_mojibake,omitempty"`
+	Warnings []string `json:"warnings,omitempty"`
+	Losses   []string `json:"losses,omitempty"`
 	Error    string   `json:"error,omitempty"`
 }
 
@@ -136,6 +227,55 @@ func snapshot(path string, tag *id3v2.Tag) FileTags {
 		Composer:    textOf(tag, "TCOM"),
 		Comment:     commentText(tag),
 	}
+	for _, s := range FieldSpecs {
+		s.Set(&out, textOf(tag, s.FrameID(byte(ver))))
+	}
+	out.Languages = splitTextList(textOf(tag, "TLAN"))
+	if ver < 4 {
+		out.InvolvedPeople = readStringListFrame(tag, "IPLS")
+	} else {
+		out.InvolvedPeople = splitTextList(textOf(tag, "TIPL"))
+	}
+	if ver >= 4 {
+		out.MusicianCredits = splitTextList(textOf(tag, "TMCL"))
+		out.RecordingDate = textOf(tag, "TDRC")
+	} else {
+		out.RecordingDate = recordingDateV23(tag)
+	}
+	for _, f := range tag.GetFrames("TXXX") {
+		u, ok := f.(id3v2.UserDefinedTextFrame)
+		if !ok {
+			continue
+		}
+		out.UserText = append(out.UserText, TextEntry{
+			Description: u.Description,
+			Value:       strings.TrimRight(u.Value, "\x00"),
+		})
+	}
+	for _, f := range tag.GetFrames("COMM") {
+		c, ok := f.(id3v2.CommentFrame)
+		if !ok {
+			continue
+		}
+		out.Comments = append(out.Comments, LocalizedEntry{
+			Language:    c.Language,
+			Description: c.Description,
+			Text:        strings.TrimRight(c.Text, "\x00"),
+		})
+	}
+	for _, f := range tag.GetFrames("USLT") {
+		u, ok := f.(id3v2.UnsynchronisedLyricsFrame)
+		if !ok {
+			continue
+		}
+		out.Lyrics = append(out.Lyrics, LocalizedEntry{
+			Language:    u.Language,
+			Description: u.ContentDescriptor,
+			Text:        strings.TrimRight(u.Lyrics, "\x00"),
+		})
+	}
+	out.TermsOfUse = readTermsFrames(tag)
+	out.URLs = readURLFrames(tag)
 	for _, f := range tag.GetFrames("APIC") {
 		pic, ok := f.(id3v2.PictureFrame)
 		if !ok {
@@ -166,6 +306,60 @@ func textOf(tag *id3v2.Tag, id string) string {
 		return ""
 	}
 	return strings.TrimRight(tf.Text, "\x00")
+}
+
+// recordingDateV23 reconstructs a coarse v2.4 timestamp from TYER, TDAT and TIME.
+func recordingDateV23(tag *id3v2.Tag) string {
+	year := textOf(tag, "TYER")
+	if year == "" {
+		return ""
+	}
+	dat := textOf(tag, "TDAT")
+	tim := textOf(tag, "TIME")
+	if len(dat) != 4 && len(tim) != 4 {
+		return ""
+	}
+	out := year
+	if len(dat) == 4 {
+		out += "-" + dat[2:4] + "-" + dat[0:2]
+	}
+	if len(tim) == 4 {
+		out += "T" + tim[0:2] + ":" + tim[2:4]
+	}
+	return out
+}
+
+// writeRecordingDateV23 splits a v2.4 timestamp into the documented v2.3
+// frames. Precision that v2.3 cannot hold is reported, never invented.
+func writeRecordingDateV23(tag *id3v2.Tag, enc id3v2.Encoding, value string, losses *[]string) {
+	datePart, timePart, _ := strings.Cut(value, "T")
+	parts := strings.Split(datePart, "-")
+	year := parts[0]
+	tag.AddTextFrame("TYER", enc, year)
+	switch len(parts) {
+	case 1:
+		*losses = append(*losses, "recording_date: only year is representable in ID3v2.3")
+	case 2:
+		*losses = append(*losses, "recording_date: month-only precision is not representable in ID3v2.3")
+	default:
+		dat := parts[2] + parts[1]
+		tag.AddTextFrame("TDAT", enc, dat)
+		if timePart == "" {
+			*losses = append(*losses, "recording_date: day precision loses any time information")
+			return
+		}
+		clock := strings.Split(timePart, ":")
+		hhmm := clock[0] + "00"
+		if len(clock) >= 2 {
+			hhmm = clock[0] + clock[1]
+		} else {
+			*losses = append(*losses, "recording_date: hour-only precision loses minutes in ID3v2.3")
+		}
+		tag.AddTextFrame("TIME", enc, hhmm)
+		if len(clock) > 2 {
+			*losses = append(*losses, "recording_date: seconds are not representable in ID3v2.3")
+		}
+	}
 }
 
 // firstText gets the first non-empty text value from multiple tag frames.
@@ -226,6 +420,7 @@ func applyEdit(path string, patch Patch, opt editOpt) (EditResult, error) {
 	tag.SetVersion(version)
 	enc := encodingFor(version)
 	tag.SetDefaultEncoding(enc)
+	versionChanged := int(version) != before.Version && before.Version != 0
 
 	merged := before
 	var repaired []string
@@ -277,6 +472,137 @@ func applyEdit(path string, patch Patch, opt editOpt) (EditResult, error) {
 		return res, err
 	}
 
+	if patch.URL != nil && patch.URLs != nil {
+		return res, fmt.Errorf("url and urls are mutually exclusive")
+	}
+	if patch.Comment != nil && patch.Comments != nil {
+		return res, fmt.Errorf("comment and comments are mutually exclusive")
+	}
+	if patch.Year != nil && patch.RecordingDate != nil {
+		return res, fmt.Errorf("year and recording_date are mutually exclusive")
+	}
+
+	setField := func(s FieldSpec, next **string) error {
+		if next == nil || *next == nil {
+			return nil
+		}
+		v := **next
+		if opt.RepairMojibake {
+			if fixed, ok := repairMojibake(v); ok {
+				repaired = append(repaired, s.Name)
+				v = fixed
+			}
+		}
+		if err := ValidateField(s, v, version); err != nil {
+			return err
+		}
+		if s.Kind == kindISRC && v != "" && len(v) != 12 {
+			res.Warnings = append(res.Warnings,
+				fmt.Sprintf("%s: spec expects 12 characters, got %d", s.Name, len(v)))
+		}
+		s.Set(&merged, v)
+		return nil
+	}
+	for _, s := range FieldSpecs {
+		if err := setField(s, patchString(&patch, s.Name)); err != nil {
+			return res, err
+		}
+	}
+
+	if patch.Languages != nil {
+		if err := ValidateLanguageList(patch.Languages, version); err != nil {
+			return res, err
+		}
+		merged.Languages = normalizeLanguages(patch.Languages)
+	}
+	if patch.InvolvedPeople != nil {
+		id := "TIPL"
+		if version < 4 {
+			id = "IPLS"
+		}
+		if err := ValidateStringPairs(id, patch.InvolvedPeople); err != nil {
+			return res, err
+		}
+		merged.InvolvedPeople = append([]string(nil), patch.InvolvedPeople...)
+	}
+	if patch.MusicianCredits != nil {
+		if version < 4 {
+			return res, fmt.Errorf("musician_credits: requires ID3v2.4 (use force_version=4)")
+		}
+		if err := ValidateStringPairs("TMCL", patch.MusicianCredits); err != nil {
+			return res, err
+		}
+		merged.MusicianCredits = append([]string(nil), patch.MusicianCredits...)
+	}
+	if patch.URL != nil {
+		v := *patch.URL
+		if opt.RepairMojibake {
+			if fixed, ok := repairMojibake(v); ok {
+				repaired = append(repaired, "url")
+				v = fixed
+			}
+		}
+		if err := ValidateISO8859("url", v); err != nil {
+			return res, err
+		}
+		kept := make([]URLEntry, 0, len(merged.URLs)+1)
+		for _, e := range merged.URLs {
+			if e.Kind != urlKindArtist {
+				kept = append(kept, e)
+			}
+		}
+		if v != "" {
+			kept = append(kept, URLEntry{Kind: urlKindArtist, URL: v})
+		}
+		merged.URLs = kept
+	}
+	if patch.URLs != nil {
+		if err := ValidateURLs(patch.URLs); err != nil {
+			return res, err
+		}
+		merged.URLs = append([]URLEntry(nil), patch.URLs...)
+	}
+	if patch.UserText != nil {
+		if err := ValidateTextEntries(patch.UserText); err != nil {
+			return res, err
+		}
+		merged.UserText = append([]TextEntry(nil), patch.UserText...)
+	}
+	if patch.Comments != nil {
+		if err := ValidateLocalizedEntries("comments", patch.Comments); err != nil {
+			return res, err
+		}
+		merged.Comments = normalizeLocalized(patch.Comments)
+	}
+	if patch.Lyrics != nil {
+		if err := ValidateLocalizedEntries("lyrics", patch.Lyrics); err != nil {
+			return res, err
+		}
+		merged.Lyrics = normalizeLocalized(patch.Lyrics)
+	}
+	if patch.TermsOfUse != nil {
+		if err := ValidateTerms(patch.TermsOfUse, version); err != nil {
+			return res, err
+		}
+		merged.TermsOfUse = normalizeTerms(patch.TermsOfUse)
+	}
+	if patch.RecordingDate != nil {
+		if err := ValidateTimestamp("recording_date", *patch.RecordingDate); err != nil {
+			return res, err
+		}
+		merged.RecordingDate = *patch.RecordingDate
+	}
+	if versionChanged && version < 4 {
+		for _, s := range FieldSpecs {
+			if s.V3 == "" && s.Get(&before) != "" {
+				res.Losses = append(res.Losses, s.Name+" dropped: no ID3v2.3 frame")
+			}
+		}
+		if len(before.MusicianCredits) > 0 {
+			res.Losses = append(res.Losses, "musician_credits dropped: no ID3v2.3 frame")
+		}
+	}
+
 	if opt.RepairMojibake {
 		repairField := func(name string, dst *string) {
 			if fixed, ok := repairMojibake(*dst); ok {
@@ -294,7 +620,6 @@ func applyEdit(path string, patch Patch, opt editOpt) (EditResult, error) {
 	}
 
 	changed := diffTags(before, merged)
-	versionChanged := int(version) != before.Version && before.Version != 0
 	if versionChanged {
 		changed = append(changed, "version")
 	}
@@ -355,17 +680,6 @@ func applyEdit(path string, patch Patch, opt editOpt) (EditResult, error) {
 	writeText("TCOM", merged.Composer, before.Composer != merged.Composer)
 	writeText("TRCK", merged.Track, before.Track != merged.Track)
 	writeText("TPOS", merged.Disc, before.Disc != merged.Disc)
-	if rewriteAll || before.Year != merged.Year {
-		tag.DeleteFrames("TYER")
-		tag.DeleteFrames("TDRC")
-		if merged.Year != "" {
-			id := "TYER"
-			if version >= 4 {
-				id = "TDRC"
-			}
-			tag.AddTextFrame(id, enc, merged.Year)
-		}
-	}
 	if rewriteAll || before.Comment != merged.Comment {
 		tag.DeleteFrames("COMM")
 		if merged.Comment != "" {
@@ -378,6 +692,132 @@ func applyEdit(path string, patch Patch, opt editOpt) (EditResult, error) {
 				Language: lang,
 				Text:     merged.Comment,
 			})
+		}
+	}
+
+	for _, s := range FieldSpecs {
+		id := s.FrameID(version)
+		if id == "" {
+			continue
+		}
+		writeText(id, s.Get(&merged), s.Get(&before) != s.Get(&merged))
+	}
+	writeDateFrames := func(value string) {
+		tag.DeleteFrames("TDRC")
+		tag.DeleteFrames("TYER")
+		tag.DeleteFrames("TDAT")
+		tag.DeleteFrames("TIME")
+		if value == "" {
+			return
+		}
+		if version >= 4 {
+			tag.AddTextFrame("TDRC", enc, value)
+		} else {
+			writeRecordingDateV23(tag, enc, value, &res.Losses)
+		}
+	}
+	writeYearFrames := func(value string) {
+		tag.DeleteFrames("TDRC")
+		tag.DeleteFrames("TYER")
+		tag.DeleteFrames("TDAT")
+		tag.DeleteFrames("TIME")
+		if value == "" {
+			return
+		}
+		id := "TYER"
+		if version >= 4 {
+			id = "TDRC"
+		}
+		tag.AddTextFrame(id, enc, value)
+	}
+	switch {
+	case patch.RecordingDate != nil:
+		writeDateFrames(merged.RecordingDate)
+	case patch.Year != nil:
+		writeYearFrames(merged.Year)
+	case rewriteAll:
+		if before.RecordingDate != "" {
+			writeDateFrames(before.RecordingDate)
+		} else if before.Year != "" {
+			writeYearFrames(before.Year)
+		}
+	}
+
+	if rewriteAll || !slices.Equal(before.Languages, merged.Languages) {
+		tag.DeleteFrames("TLAN")
+		if len(merged.Languages) > 0 {
+			tag.AddTextFrame("TLAN", enc, strings.Join(merged.Languages, "\x00"))
+		}
+	}
+	peopleID := "TIPL"
+	if version < 4 {
+		peopleID = "IPLS"
+	}
+	if rewriteAll || !slices.Equal(before.InvolvedPeople, merged.InvolvedPeople) {
+		tag.DeleteFrames(peopleID)
+		if len(merged.InvolvedPeople) > 0 {
+			tag.AddFrame(peopleID, stringListFrame(merged.InvolvedPeople, enc.Key))
+		}
+	}
+	if version >= 4 && (rewriteAll || !slices.Equal(before.MusicianCredits, merged.MusicianCredits)) {
+		tag.DeleteFrames("TMCL")
+		if len(merged.MusicianCredits) > 0 {
+			tag.AddFrame("TMCL", stringListFrame(merged.MusicianCredits, enc.Key))
+		}
+	}
+
+	if rewriteAll || !slices.Equal(before.UserText, merged.UserText) {
+		tag.DeleteFrames("TXXX")
+		for _, e := range merged.UserText {
+			tag.AddUserDefinedTextFrame(id3v2.UserDefinedTextFrame{
+				Encoding:    enc,
+				Description: e.Description,
+				Value:       e.Value,
+			})
+		}
+	}
+	if patch.Comment == nil && (rewriteAll || !slices.Equal(before.Comments, merged.Comments)) {
+		tag.DeleteFrames("COMM")
+		for _, e := range merged.Comments {
+			tag.AddCommentFrame(id3v2.CommentFrame{
+				Encoding:    enc,
+				Language:    e.Language,
+				Description: e.Description,
+				Text:        e.Text,
+			})
+		}
+	}
+	if rewriteAll || !slices.Equal(before.Lyrics, merged.Lyrics) {
+		tag.DeleteFrames("USLT")
+		for _, e := range merged.Lyrics {
+			tag.AddUnsynchronisedLyricsFrame(id3v2.UnsynchronisedLyricsFrame{
+				Encoding:          enc,
+				Language:          e.Language,
+				ContentDescriptor: e.Description,
+				Lyrics:            e.Text,
+			})
+		}
+	}
+	if rewriteAll || !slices.Equal(before.TermsOfUse, merged.TermsOfUse) {
+		tag.DeleteFrames("USER")
+		for _, e := range merged.TermsOfUse {
+			tag.AddFrame("USER", termsFrame(e.Language, e.Text, enc.Key))
+		}
+	}
+	if rewriteAll || !slices.Equal(before.URLs, merged.URLs) {
+		for _, spec := range urlFrames {
+			tag.DeleteFrames(spec.ID)
+		}
+		for _, e := range merged.URLs {
+			id, err := urlFrameID(e.Kind)
+			if err != nil {
+				return res, err
+			}
+			if id == "WXXX" {
+				tag.AddFrame(id, customURLFrame(e.Description, e.URL, enc.Key))
+			} else {
+				tag.AddFrame(id, plainURLFrame(e.URL))
+			}
 		}
 	}
 
@@ -464,7 +904,26 @@ func diffTags(a, b FileTags) []string {
 	pair("disc", a.Disc, b.Disc)
 	pair("composer", a.Composer, b.Composer)
 	pair("comment", a.Comment, b.Comment)
+	for _, s := range FieldSpecs {
+		pair(s.Name, s.Get(&a), s.Get(&b))
+	}
+	pair("recording_date", a.RecordingDate, b.RecordingDate)
+	appendSliceDiff(&c, "languages", a.Languages, b.Languages)
+	appendSliceDiff(&c, "involved_people", a.InvolvedPeople, b.InvolvedPeople)
+	appendSliceDiff(&c, "musician_credits", a.MusicianCredits, b.MusicianCredits)
+	appendSliceDiff(&c, "user_text", a.UserText, b.UserText)
+	appendSliceDiff(&c, "comments", a.Comments, b.Comments)
+	appendSliceDiff(&c, "lyrics", a.Lyrics, b.Lyrics)
+	appendSliceDiff(&c, "terms_of_use", a.TermsOfUse, b.TermsOfUse)
+	appendSliceDiff(&c, "urls", a.URLs, b.URLs)
 	return c
+}
+
+// appendSliceDiff appends a field name when two comparable slices differ.
+func appendSliceDiff[T comparable](c *[]string, name string, x, y []T) {
+	if !slices.Equal(x, y) {
+		*c = append(*c, name)
+	}
 }
 
 // validateText validates text field values.
