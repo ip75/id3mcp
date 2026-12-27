@@ -7,6 +7,16 @@ Code, identifiers, comments, and commits are in English. This file is in English
 
 ---
 
+## id3mcp
+
+- Read/edit MP3 files only through `id3mcp`, only inside `ID3MCP_ROOT`.
+- Use `id3_list` / `id3_read` first when the exact path or current tags are not already known.
+- For every tag edit: `id3_set` with `confirm=false` -> show the preview/diff to the owner -> wait for explicit approval -> repeat the identical call with `confirm=true` -> `id3_read` to verify.
+- For covers use the same `confirm=false` -> approval -> `confirm=true` -> verify flow with `id3_set_cover`.
+- Batch 2-3 files per call, not the whole collection.
+- Copy tag values exactly from the owner's table. A dash/empty cell means "omit this field". Do not write an empty string and do not invent a value.
+- Never claim a write succeeded unless a `confirm=true` tool result and a following `id3_read` confirm it.
+
 ## Permissions and Tools
 
 - You may freely edit, create, and delete files inside the current project directory (unless it conflicts with safety rules or touches secrets such as `.env`).
