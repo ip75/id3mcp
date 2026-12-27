@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="tagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ID3 tag / label -->
+  <rect x="48" y="48" width="416" height="416" rx="92" fill="url(#tagGrad)"/>
+
+  <!-- music note (white) -->
+  <g fill="#ffffff">
+    <!-- note head -->
+    <circle cx="252" cy="304" r="30"/>
+    <!-- stem -->
+    <rect x="272" y="180" width="18" height="132" rx="9"/>
+    <!-- flag -->
+    <path d="M 290 180 C 290 180, 348 152, 384 188 C 384 188, 316 212, 290 214 Z"/>
+  </g>
+</svg>
